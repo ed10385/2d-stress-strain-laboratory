@@ -32,6 +32,7 @@ function cssColor(name) {
 
 function setupCanvas(canvas) {
   const rect = canvas.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return null;
   const dpr = window.devicePixelRatio || 1;
   if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
     canvas.width = Math.round(rect.width * dpr);
@@ -50,7 +51,9 @@ function drawMohr() {
   const s = stressState(sx, sy, txy);
   const p = planeStress(s, theta);
   const canvas = $("mohrCanvas");
-  const { ctx, width, height } = setupCanvas(canvas);
+  const dimensions = setupCanvas(canvas);
+  if (!dimensions) return;
+  const { ctx, width, height } = dimensions;
   ctx.clearRect(0, 0, width, height);
 
   const pad = 48;
@@ -125,7 +128,9 @@ function drawElement() {
   const s = stressState(sx, sy, txy);
   const p = planeStress(s, theta);
   const canvas = $("elementCanvas");
-  const { ctx, width, height } = setupCanvas(canvas);
+  const dimensions = setupCanvas(canvas);
+  if (!dimensions) return;
+  const { ctx, width, height } = dimensions;
   ctx.clearRect(0, 0, width, height);
   ctx.save();
   ctx.translate(width / 2, height / 2);
@@ -209,7 +214,9 @@ function drawRosette() {
   const r = rosetteState();
   const type = $("rosetteType").value;
   const canvas = $("rosetteCanvas");
-  const { ctx, width, height } = setupCanvas(canvas);
+  const dimensions = setupCanvas(canvas);
+  if (!dimensions) return;
+  const { ctx, width, height } = dimensions;
   ctx.clearRect(0, 0, width, height);
 
   const cx = width * 0.5;
