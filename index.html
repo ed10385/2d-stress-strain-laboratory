@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>2D Stress &amp; Strain Laboratory</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">EMT 5203 · Practical Exercise</p>
+        <h1>2D Stress &amp; Strain Laboratory</h1>
+      </div>
+      <button id="themeButton" class="icon-button" type="button" aria-label="Toggle theme">◐</button>
+    </header>
+
+    <nav class="tabs" aria-label="Analysis mode">
+      <button class="tab active" data-tab="stress">Stress analysis</button>
+      <button class="tab" data-tab="strain">Strain rosette</button>
+      <button class="tab" data-tab="validation">Validation</button>
+    </nav>
+
+    <section id="stressPanel" class="panel active">
+      <div class="layout">
+        <aside class="controls card">
+          <h2>Stress tensor</h2>
+          <p class="hint">Enter components in MPa.</p>
+          <label>σx <span class="unit">MPa</span><input id="sx" type="number" value="80" step="any"></label>
+          <label>σy <span class="unit">MPa</span><input id="sy" type="number" value="-40" step="any"></label>
+          <label>τxy <span class="unit">MPa</span><input id="txy" type="number" value="30" step="any"></label>
+
+          <h3>Evaluate a rotated plane</h3>
+          <label>θ <span class="unit">degrees</span><input id="planeAngle" type="range" min="-90" max="90" value="25" step="1"></label>
+          <div class="angle-readout"><span id="planeValue">25°</span><button id="resetPlane" type="button">Reset</button></div>
+        </aside>
+
+        <div class="results">
+          <div class="metric-grid">
+            <article class="metric"><span>σ₁</span><strong id="p1">—</strong><small id="p1Angle">—</small></article>
+            <article class="metric"><span>σ₂</span><strong id="p2">—</strong><small id="p2Angle">—</small></article>
+            <article class="metric"><span>τmax</span><strong id="tmax">—</strong><small id="tmaxAngle">—</small></article>
+            <article class="metric"><span>σnormal (θ)</span><strong id="sn">—</strong><small id="snAngle">—</small></article>
+            <article class="metric"><span>τ(θ)</span><strong id="st">—</strong><small id="stAngle">—</small></article>
+          </div>
+
+          <div class="visual-grid">
+            <article class="card visual-card">
+              <div class="card-heading"><h2>Mohr's circle</h2><span id="mohrDomain" class="chip">Stress domain</span></div>
+              <canvas id="mohrCanvas" width="620" height="390"></canvas>
+            </article>
+            <article class="card visual-card">
+              <div class="card-heading"><h2>Rotated stress element</h2><span class="chip" id="elementAngle">θ = 25°</span></div>
+              <canvas id="elementCanvas" width="620" height="390"></canvas>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="strainPanel" class="panel">
+      <div class="layout">
+        <aside class="controls card">
+          <h2>Rosette configuration</h2>
+          <label>Gauge layout
+            <select id="rosetteType">
+              <option value="rectangular">0° / 45° / 90° rectangular</option>
+              <option value="delta">0° / 60° / 120° delta</option>
+            </select>
+          </label>
+          <p class="hint">Enter measured strains (microstrain, ×10⁻⁶).</p>
+          <label id="g0Label">ε₀ <span class="unit">με</span><input id="e0" type="number" value="600" step="any"></label>
+          <label id="g45Label">ε₄₅ <span class="unit">με</span><input id="e45" type="number" value="250" step="any"></label>
+          <label id="g90Label">ε₉₀ <span class="unit">με</span><input id="e90" type="number" value="-200" step="any"></label>
+          <button id="sampleRosette" class="secondary" type="button">Load sample</button>
+
+          <h3>Plane-stress conversion</h3>
+          <label>Young's modulus E <span class="unit">MPa</span><input id="youngs" type="number" value="200000" step="any"></label>
+          <label>Poisson's ratio ν <span class="unit"></span><input id="poisson" type="number" value="0.30" min="-1" max="0.49" step="0.01"></label>
+        </aside>
+
+        <div class="results">
+          <div class="metric-grid strain-metrics">
+            <article class="metric"><span>εₓ</span><strong id="strainEx">—</strong><small>microstrain</small></article>
+            <article class="metric"><span>εᵧ</span><strong id="strainEy">—</strong><small>microstrain</small></article>
+            <article class="metric"><span>γxy</span><strong id="strainGxy">—</strong><small>microstrain</small></article>
+            <article class="metric"><span>ε₁</span><strong id="strainP1">—</strong><small id="strainP1Angle">—</small></article>
+            <article class="metric"><span>ε₂</span><strong id="strainP2">—</strong><small id="strainP2Angle">—</small></article>
+            <article class="metric"><span>σ₁ / σ₂</span><strong id="strainStress">—</strong><small>from Hooke's law</small></article>
+          </div>
+          <article class="card visual-card wide">
+            <div class="card-heading"><h2>Strain rosette directions</h2><span class="chip">Gauge strain</span></div>
+            <canvas id="rosetteCanvas" width="900" height="390"></canvas>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="validationPanel" class="panel">
+      <div class="validation-layout">
+        <article class="card">
+          <h2>Independent validation cases</h2>
+          <p class="hint">Analytical reference values for checking the implementation.</p>
+          <div class="validation-grid">
+            <div><h3>Case A · pure normal</h3><code>σx = 100 MPa, σy = 40 MPa, τxy = 0</code><p>σ₁ = 100 MPa · σ₂ = 40 MPa · τmax = 30 MPa · θp = 0°</p></div>
+            <div><h3>Case B · pure shear</h3><code>σx = 0, σy = 0, τxy = 50 MPa</code><p>σ₁ = +50 MPa · σ₂ = −50 MPa · θp = 45°</p></div>
+            <div><h3>Case C · rectangular rosette</h3><code>ε0 = 600με, ε45 = 250με, ε90 = −200με</code><p>εx = 600με · εy = −200με · γxy = 100με</p></div>
+            <div><h3>Case D · delta rosette</h3><code>ε0 = 600με, ε60 = 500με, ε120 = 200με</code><p>εx = 600με · εy = 266.67με · γxy = 346.410με</p></div>
+          </div>
+        </article>
+        <article class="card">
+          <h2>Sign conventions &amp; assumptions</h2>
+          <ul>
+            <li>Tension and tensile strain are positive; clockwise and counterclockwise angles follow the on-screen convention.</li>
+            <li>Angles measured counterclockwise from the positive x-face/axis.</li>
+            <li>The plane normal is rotated through θ and engineering shear strain γxy = 2εxy is used.</li>
+            <li>Stress conversion assumes homogeneous, isotropic, linear-elastic plane stress.</li>
+            <li>Principal angle formulas use atan2(2τxy, σx−σy) / 2.</li>
+          </ul>
+        </article>
+      </div>
+      <article class="card equation-card">
+        <h2>Equations used</h2>
+        <div class="equations">
+          <code>σₐvₑ = (σx + σy)/2<br>R = √[((σx−σy)/2)² + τxy²]<br>σ₁,₂ = σₐvₑ ± R</code>
+          <code>σn(θ) = σₐvₑ + (σx−σy)/2 cos 2θ + τxy sin 2θ<br>τn(θ) = −(σx−σy)/2 sin 2θ + τxy cos 2θ</code>
+          <code>ε₁,₂ = (εx+εy)/2 ± √[((εx−εy)/2)² + (γxy/2)²]<br>θₚ = 1/2 atan2(γxy, εx−εy)</code>
+          <code>σx = E(εx+νεy)/(1−ν²)<br>σy = E(εy+νεx)/(1−ν²)<br>τxy = Eγxy/[2(1+ν)]</code>
+        </div>
+      </article>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
